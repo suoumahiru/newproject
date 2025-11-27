@@ -1,0 +1,43 @@
+pip,pip
+python -m pip,python -m pip
+pipenv,pipenv
+poetry,poetry
+conda,conda
+
+pip install,pip install
+pip uninstall,pip uninstall
+pip list,pip list
+pip freeze,pip freeze
+pip show,pip show
+pip check,pip check
+pip config,pip config
+pip debug,pip debug
+pip download,pip download
+pip hash,pip hash
+
+numpy,numpy
+pandas,pandas
+scikit-learn,scikit-learn
+matplotlib,matplotlib
+seaborn,seaborn
+tensorflow,tensorflow
+torch,torch
+
+Django,Django
+Flask,Flask
+requests,requests
+beautifulsoup4,beautifulsoup4
+fastapi,fastapi
+
+pipenv,pipenv
+poetry,poetry
+pytest,pytest
+black,black
+mypy,mypy
+virtualenv,virtualenv
+
+openpyxl,openpyxl
+sqlalchemy,sqlalchemy
+jupyter,jupyter
+pillow,pillow
+pyinstaller,pyinstaller

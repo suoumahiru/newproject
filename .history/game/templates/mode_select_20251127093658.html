@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>モード選択</title>
+  <link rel="stylesheet" href="{% static 'css/mode.css' %}">
+  <style>
+    body {
+      text-align: center;
+      background-image: url("{% static 'img/yuki.jpg' %}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Arial", sans-serif;
+      color: #000;
+    }
+    h1 {
+      margin-top: 30px;
+    }
+    form {
+      display: inline-block;
+      margin-top: 20px;
+    }
+    button {
+      display: block;
+      margin: 10px auto;
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: rgba(0,0,0,0.1);
+    }
+    a {
+      color: #000;
+      margin: 0 10px;
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  {% if user.is_authenticated %}
+    <p>ようこそ、{{ user.username }} さん</p>
+    <a href="{% url 'game:profile' %}" class="btn-profile">プロフィール</a>
+    <a href="{% url 'game:contact' %}" class="btn btn-primary">お問い合わせ</a>
+    <form action="{% url 'game:logout' %}" method="post">
+      {% csrf_token %}
+      <button type="submit">ログアウト</button>
+    </form>
+  {% else %}
+    <a href="{% url 'game:signup' %}">新規登録</a>
+    <a href="{% url 'game:login' %}">ログイン</a>
+  {% endif %}
+  <h1>モードを選んでね</h1>
+  <form action="{% url 'game:typing' %}" method="get">
+    <button type="submit" name="mode" value="python">Pythonモード</button>
+    <button type="submit" name="mode" value="pip">pip関連・プログラムコードモード</button>
+    <button type="submit" name="mode" value="random">ランダムモード</button>
+    <button type="submit" name="mode" value="all">今までのやつの詰め合わせ</button>
+    <button type="submit" formaction="{% url 'game:timer' %}" name="mode" value="Word">制限時間あり</button>
+  </form>
+</body>
+</html>

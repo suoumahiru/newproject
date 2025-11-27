@@ -1,0 +1,21 @@
+{% load static%}
+<!DOCTYPE html>
+<html lang='ja'>
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Typing App{% endblock %}</title>
+</head>
+<body>
+    <header>
+        <h1>Python タイピングアプリ</h1>
+    </header>
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+    <footer>
+        <p>&copy; 2025 Typing App</p>
+    </footer>
+</body>
+</html>
+        

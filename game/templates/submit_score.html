@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>スコア投稿</title>
+</head>
+<body>
+    <h1>スコア投稿ページ</h1>
+    <form method="post" action="/save_score/">
+        {% csrf_token %}
+        <label>スコア: <input type="number" name="score" required></label><br>
+        <label>モード: <input type="text" name="mode" required></label><br>
+        <button type="submit">投稿する</button>
+    </form>
+</body>
+</html>

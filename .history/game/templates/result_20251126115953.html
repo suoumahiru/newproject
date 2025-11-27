@@ -1,0 +1,46 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>リザルト画面</title>
+  <link rel="stylesheet" href="{% static 'css/result.css' %}">
+</head>
+<body style="color: black;">
+  <h2>リザルト画面</h2>
+  <p>ユーザー名: {{ username }}</p>
+  <p>モード: {{ mode }}</p>
+  <p>スコア: {{ score }}</p>
+  <p>正答数: {{ correct }}</p>
+  {% if rate is not None %}
+    <p>正答率: {{ rate }}%</p>
+  {% endif %}
+
+  <a href="{% url 'game:contact' %}" class="btn">お問い合わせ</a>
+  <a href="{% url 'game:mode_select' %}" class="btn">ホームに戻る</a>
+
+  <script>
+    const csrfToken = "{{ csrf_token }}";
+
+    function saveScore(score, correct, rate, mode) {
+      fetch("{% url 'game:result' %}", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": csrfToken,
+          "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `score=${score}&correct=${correct}&rate=${rate}&mode=${mode}`
+      })
+      .then(response => {
+        if (response.ok) {
+          console.log("スコア保存成功");
+        } else {
+          console.error("スコア保存失敗");
+        }
+      });
+    }
+
+    // ページ表示時に自動保存
+    saveScore("{{ score }}", "{{ correct }}", "{{ rate }}", "{{ mode }}");
+  </script>
+</body>
+</html>

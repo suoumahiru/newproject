@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>タイピングゲーム</title>
+  <style>
+    body {
+      background-image: url("{% static 'img/yuki.jpg' %}");
+      background-size: cover;
+      background-position: center;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: sans-serif;
+    }
+    .container {
+      background-color: rgba(255, 255, 255, 0.9); /* ← 修正: 255,255,255 */
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+    }
+    #question { font-size: 36px; margin-bottom: 20px; }
+    #answer { font-size: 32px; width: 80%; padding: 10px; }
+    #result { font-size: 28px; margin-top: 20px; }
+    #score, #time { font-size: 24px; margin-top: 10px; }
+    #goResultBtn {
+      margin-top: 30px;
+      padding: 10px 30px;
+      font-size: 20px;
+      border-radius: 10px;
+      border: none;
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+      display: none;
+    }
+    #goResultBtn:hover {
+      background-color: #45a049;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>タイピングゲーム</h1>
+    <p id="question"></p>
+    <input type="text" id="answer" autofocus>
+    <p id="result"></p>
+    <p>スコア: <span id="score">0</span></p>
+    <p>経過時間: <span id="time">0</span>秒</p>
+    <button id="goResultBtn">結果を見る</button>
+    <!-- ✅ 名前空間付きに修正 -->
+    <a href="{% url 'game:contact' %}" class="btn btn-primary">お問い合わせ</a>
+  </div>
+
+  <script>
+    const questions = JSON.parse("{{ questions|escapejs }}");
+    let index = 0, score = 0, seconds = 0;
+
+    function nextQuestion() {
+      document.getElementById("question").textContent = questions[index];
+      document.getElementById("answer").value = "";
+    }
+
+    function checkAnswer(e) {
+      if (e.key === "Enter") {
+        const input = document.getElementById("answer").value;
+        const result = document.getElementById("result");
+        if (input === questions[index]) {
+          score++;
+          result.textContent = "正解";
+          result.style.color = "red";
+        } else {
+          result.textContent = "残念！";
+          result.style.color = "blue";
+        }
+        document.getElementById("score").textContent = score;
+        index++;
+        if (index === questions.length) {
+          alert(`あなたのスコアは ${score}/${questions.length} 問正解です`);
+          document.getElementById("answer").disabled = true;
+          endGame();
+          return;
+        }
+        nextQuestion();
+      }
+    }
+
+    function endGame() {
+      const resultBtn = document.getElementById("goResultBtn");
+      resultBtn.style.display = "block";
+      resultBtn.onclick = function() {
+        const username = "{{ user.username|default:'ゲスト'|escapejs }}";
+        const mode = "{{ mode|default:'normal'|escapejs }}";
+        const correct = score;
+        const total = questions.length;
+        const rate = Math.round((correct / total) * 100);
+        const url = `/result/?username=${encodeURIComponent(username)}&mode=${mode}&score=${score}&correct=${correct}&rate=${rate}`;
+
+        console.log("遷移URL:", url);  
+
+        window.location.href = url;
+      };
+    }
+
+    document.getElementById("answer").addEventListener("keydown", checkAnswer);
+    setInterval(() => {
+      seconds++;
+      document.getElementById("time").textContent = seconds;
+    }, 1000);
+
+    nextQuestion();
+  </script>
+</body>
+</html>
