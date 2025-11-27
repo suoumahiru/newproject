@@ -5,12 +5,11 @@ import random
 import pykakasi
 
 from django.shortcuts import render, redirect
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.views.generic.edit import FormView
 from django.core.mail import EmailMessage
 from django.contrib import messages
 from django.urls import reverse_lazy
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth import authenticate, login as auth_login, logout
 
@@ -57,7 +56,7 @@ def typing_game(request):
     random.shuffle(questions)
 
     return render(request, "typing.html", {
-        "questions": json.dumps(questions, ensure_ascii=False),  # JSON文字列で渡す
+        "questions": json.dumps(questions, ensure_ascii=False),
         "mode": mode
     })
 
@@ -65,8 +64,7 @@ def typing_game(request):
 def mode_select(request):
     return render(request, "mode_select.html")
 
-# タイマー付きモード
-@login_required
+# タイマー付きモード（ログイン必須にするかは仕様次第）
 def typing_game_timer(request):
     mode = request.GET.get("mode", "word")
     filename = "word.csv"   # 制限時間ありは word.csv 固定
@@ -86,31 +84,35 @@ def typing_game_timer(request):
     random.shuffle(questions)
 
     return render(request, "typing_timer.html", {
-        "questions": json.dumps(questions, ensure_ascii=False),  # ← 修正済み
+        "questions": json.dumps(questions, ensure_ascii=False),
         "mode": mode,
         "time_limit": 60
     })
 
-# 結果表示
-@login_required
+# 結果表示（未ログインでもOK）
 def result(request):
     if request.method == 'POST':
         score = int(request.POST.get("score", 0))
         correct = int(request.POST.get("correct", 0))
         rate = float(request.POST.get("rate", 0))
         mode = request.POST.get("mode", "word")
-        Score.objects.create(
-            user=request.user,
-            score=score,
-            correct=correct,
-            rate=rate,
-            mode=mode
-        )
+
+        if request.user.is_authenticated:
+            Score.objects.create(
+                user=request.user,
+                score=score,
+                correct=correct,
+                rate=rate,
+                mode=mode
+            )
+        # 未ログイン時は保存せず通過
+
     username = request.GET.get("username", request.user.username if request.user.is_authenticated else "ゲスト")
     mode = request.GET.get("mode", "word")
     score = request.GET.get("score", 0)
     correct = request.GET.get("correct", 0)
     rate = request.GET.get("rate", 0)
+
     return render(request, "result.html", {
         "username": username,
         "mode": mode,
@@ -174,8 +176,10 @@ def logout_view(request):
     logout(request)
     return redirect("game:login")
 
-@login_required
 def profile(request):
+    if not request.user.is_authenticated:
+        return redirect("game:login")
+
     scores = Score.objects.filter(user=request.user).order_by("-created_at")
     best_score = Score.objects.filter(user=request.user).order_by("-score").first()
     best_scores_by_mode = {}
@@ -189,8 +193,10 @@ def profile(request):
         "best_scores_by_mode": best_scores_by_mode
     })
 
-@login_required
 def edit_profile(request):
+    if not request.user.is_authenticated:
+        return redirect("game:login")
+
     profile = request.user.profile
     if request.method == "POST":
         form = ProfileForm(request.POST, request.FILES, instance=profile)
@@ -200,7 +206,8 @@ def edit_profile(request):
     else:
         form = ProfileForm(instance=profile)
     return render(request, "edit_profile.html", {"form": form})
-@login_required
+
+# ランキング（未ログインでもOK）
 def ranking(request, mode="word"):
     scores = Score.objects.filter(mode=mode).order_by("-score")[:10]
     return render(request, "ranking.html", {

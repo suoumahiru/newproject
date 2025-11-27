@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}お問い合わせ{% endblock %}
+
+{% block content %}
+  <style>
+    /* 背景画像をCSSで指定する場合は style タグ内に書く */
+    body {
+      background-image: url("{% static 'img/asa.jpg' %}");
+      background-size: cover;
+      background-position: center;
+    }
+  </style>
+
+  <h2>お問い合わせフォーム</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">送信</button>
+  </form>
+{% endblock %}
