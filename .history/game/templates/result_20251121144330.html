@@ -1,0 +1,22 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <title>リザルト画面</title>
+  <link rel="stylesheet" href="{% static 'css/result.css' %}">
+</head>
+<body>
+  <body style="color: black;">
+  <h2>リザルト画面</h2>
+  <p>ユーザー名: {{ username }}</p>
+  <p>モード: {{ mode }}</p>
+  <p>スコア: {{ score }}</p>
+  <p>正答数: {{ correct }}</p>
+  {% if rate is not None %}
+    <p>正答率: {{ rate }}%</p>
+  {% endif %}
+  <a href="{% url 'contact' %}" class="btn btn">お問い合わせ</a>
+ 
+  <a href="{% url 'mode_select' %}" class="btn">ホームに戻る</a>
+</body>
+</html>

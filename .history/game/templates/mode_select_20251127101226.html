@@ -1,0 +1,111 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>モード選択</title>
+  <link rel="stylesheet" href="{% static 'css/mode.css' %}">
+  <style>
+    body {
+      text-align: center;
+      background-image: url("{% static 'img/yuki.jpg' %}");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      min-height: 100vh;
+      margin: 0;
+      font-family: "Arial", sans-serif;
+      color: #000;
+      position: relative;
+    }
+    h1 {
+      margin-top: 30px;
+    }
+    form {
+      display: inline-block;
+      margin-top: 20px;
+    }
+    .btn {
+      display: block;
+      margin: 12px auto;
+      padding: 12px 24px;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #007BFF, #0056b3);
+      color: #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .btn:hover {
+      background: linear-gradient(135deg, #0056b3, #003f7f);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+    .contact-link {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+    }
+    .logout-form {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+    }
+    .logout-form button {
+      padding: 8px 16px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: none;
+      background: linear-gradient(135deg, #dc3545, #a71d2a);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    .logout-form button:hover {
+      background: linear-gradient(135deg, #a71d2a, #7a1a22);
+      transform: translateY(-2px);
+    }
+    .profile-link {
+      position: fixed;
+      top: 20px;
+      left: 20px; /* 左上に配置 */
+      padding: 6px 12px;
+      font-size: 14px;
+      border-radius: 5px;
+      background-color: #007BFF;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .profile-link:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  {% if user.is_authenticated %}
+    <p>ようこそ、{{ user.username }} さん</p>
+    <a href="{% url 'game:profile' %}" class="profile-link">プロフィール</a>
+    <a href="{% url 'game:contact' %}" class="btn contact-link">お問い合わせ</a>
+    <form action="{% url 'game:logout' %}" method="post" class="logout-form">
+      {% csrf_token %}
+      <button type="submit">ログアウト</button>
+    </form>
+  {% else %}
+    <a href="{% url 'game:signup' %}" class="btn">新規登録</a>
+    <a href="{% url 'game:login' %}" class="btn">ログイン</a>
+  {% endif %}
+  <h1>モードを選んでね</h1>
+  <form action="{% url 'game:typing' %}" method="get">
+    <button type="submit" name="mode" value="python" class="btn">Pythonモード</button>
+    <button type="submit" name="mode" value="pip" class="btn">pip関連・プログラムコードモード</button>
+    <button type="submit" name="mode" value="random" class="btn">ランダムモード</button>
+    <button type="submit" name="mode" value="all" class="btn">今までのやつの詰め合わせ</button>
+    <button type="submit" formaction="{% url 'game:timer' %}" name="mode" value="Word" class="btn">制限時間あり</button>
+  </form>
+</body>
+</html>

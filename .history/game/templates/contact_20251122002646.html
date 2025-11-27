@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}お問い合わせ{% endblock %}
+background-image: url("{% static 'img/yuki.jpg' %}");
+{% block content %}
+  <h2>お問い合わせフォーム</h2>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">送信</button>
+  </form>
+{% endblock %}

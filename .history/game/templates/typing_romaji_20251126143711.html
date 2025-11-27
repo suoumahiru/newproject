@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>寿司打方式</title>
+  <link rel="stylesheet" href="{% static 'css/typing.css' %}">
+</head>
+<body>
+  <h1>寿司打方式（ローマ字入力）</h1>
+
+  <p>日本語の問題：</p>
+  <div class="question">{{ jp }}</div>
+
+  <p>ローマ字で入力してください：</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="text" name="answer" placeholder="ローマ字で入力">
+    <button type="submit">送信</button>
+  </form>
+
+  <p>正解（参考用）：{{ romaji }}</p>
+</body>
+</html>
