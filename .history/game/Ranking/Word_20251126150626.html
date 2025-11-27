@@ -1,8 +1,0 @@
-<h2>{{ mode }} モードランキング</h2>
-<ol>
-  {% for score in scores %}
-    <li>{{ score.user.username }} さん - {{ score.score }}点</li>
-  {% empty %}
-    <li>まだスコアがありません</li>
-  {% endfor %}
-</ol>
